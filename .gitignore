@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Python Virtual Environments & Caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+*.joblib
+*.pkl
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+coverage/
+
+# Local databases, dumps & archives
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.dump
+*.zip
+*.tar.gz
+*.tgz
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Uploaded patient files (PHI)
+uploads/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+!docs/images/*
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
