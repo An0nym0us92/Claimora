@@ -111,7 +111,7 @@ Claimora is built as a three-tier decoupled microservice architecture:
 - **Runtime:** Node.js (Active LTS v20+)
 - **Language:** TypeScript (Strict mode, `noImplicitAny: true`, ES Modules)
 - **Framework:** Express 5 (`^5.3.0`)
-- **Database:** **MongoDB** (local instance or Atlas cluster, via Mongoose ODM `^9.11.3`)
+- **Database:** **MongoDB** (local instance or Atlas cluster, via Mongoose ODM `^9.13.6`)
 - **Security & Hardening:**
   - `helmet` HTTP headers
   - In-place NoSQL operator sanitization (stripping `$` and `.` to eliminate query injection)
