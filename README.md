@@ -1,13 +1,14 @@
 # Claimora
 
 > **AI-Assisted Hospital Revenue Assurance & Claim Verification Engine**  
-> *A production-ready full-stack enterprise platform combining deterministic compliance rules, unsupervised outlier detection, and supervised risk classification to audit medical insurance claims before insurer submission.*
+> *A full-stack hospital revenue-assurance and claim-verification platform combining deterministic compliance rules, unsupervised outlier detection, and supervised risk classification to audit medical insurance claims before insurer submission.*
 
+[![CI](https://github.com/An0nym0us92/Claimora/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/An0nym0us92/Claimora/actions/workflows/ci.yml)
 [![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite%20%2B%20Tailwind-blue?style=flat-square&logo=react)](./frontend)
 [![Backend Tests](https://img.shields.io/badge/Node.js%20Tests-17%2F17%20Passed-success?style=flat-square&logo=node.js)](./backend)
 [![AI Tests](https://img.shields.io/badge/Pytest%20Suite-25%2F25%20Passed-success?style=flat-square&logo=pytest)](./ai-service)
 [![Newman Tests](https://img.shields.io/badge/Newman%20API-10%2F10%20Passed-success?style=flat-square&logo=postman)](./backend)
-[![Database](https://img.shields.io/badge/Database-MongoDB%20Atlas-forestgreen?style=flat-square&logo=mongodb)](https://www.mongodb.com/)
+[![Database](https://img.shields.io/badge/Database-MongoDB-forestgreen?style=flat-square&logo=mongodb)](https://www.mongodb.com/)
 [![Runtime](https://img.shields.io/badge/AI%20Microservice-FastAPI%20Port%208000-009688?style=flat-square&logo=fastapi)](./ai-service)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](./LICENSE)
 
@@ -50,7 +51,7 @@ Every medical claim receives a transparent, explainable **0–100 Hybrid Risk Sc
 ---
 
 ### Model Validation & Ablation Analytics (`/analytics`)
-*Empirical machine learning performance benchmarks (94.2% Precision, 92.5% Recall, 0.933 F1-score) and architectural ablation studies contrasting Rules-Only vs Isolation Forest vs Hybrid Claimora.*
+*Model-validation view showing synthetic-benchmark metrics (94.2% Precision, 92.5% Recall, 0.933 F1-score on generated data — see [Known Limitations](#known-limitations)) and architectural ablation studies contrasting Rules-Only vs Isolation Forest vs Hybrid Claimora.*
 
 ![Analytics & Model Evaluation](./docs/images/analytics-model-evaluation.png)
 
@@ -77,7 +78,7 @@ Claimora is built as a three-tier decoupled microservice architecture:
 │   • Ingestion & Validation (Zod Schemas, NoSQL Injection Sanitizer)              │
 │   • Clinical Encounter Cross-referencing (Billing vs Procedures vs Diagnostics)  │
 │   • Deterministic Rule Engine (Executes Rules R01 through R06)                   │
-│   • MongoDB Atlas Cloud Persistence (Mongoose ODM, Strict Schemas & Indexes)     │
+│   • MongoDB Persistence (local or Atlas) via Mongoose ODM & Strict Schemas    │
 └──────────────────┬───────────────────────────────────────────▲───────────────────┘
                    │                                           │
                    │  HTTP POST (Internal REST Handshake)      │ JSON Signals
@@ -110,7 +111,7 @@ Claimora is built as a three-tier decoupled microservice architecture:
 - **Runtime:** Node.js (Active LTS v20+)
 - **Language:** TypeScript (Strict mode, `noImplicitAny: true`, ES Modules)
 - **Framework:** Express 5 (`^5.3.0`)
-- **Database:** **MongoDB** (MongoDB Atlas Cloud Cluster with Mongoose ODM `^9.11.3`)
+- **Database:** **MongoDB** (local instance or Atlas cluster, via Mongoose ODM `^9.11.3`)
 - **Security & Hardening:**
   - `helmet` HTTP headers
   - In-place NoSQL operator sanitization (stripping `$` and `.` to eliminate query injection)
@@ -163,7 +164,7 @@ $$\text{Final Claim Score} = \underbrace{\text{Rules Points (0--40)}}_{\text{Det
 
 ## 7. Canonical Seed Benchmark Cases
 
-The platform includes 8 synchronized benchmark cases seeded directly in MongoDB Atlas:
+The platform includes 8 synchronized benchmark cases seeded directly in MongoDB:
 
 | Claim ID | Patient Name | Patient ID | Hospital | Procedure | Amount | Status | Primary Audit Finding |
 |---|---|---|---|---|---|---|---|
@@ -263,7 +264,7 @@ cd backend
 # Install dependencies
 npm install
 
-# Seed MongoDB Atlas with benchmark ranges, demo accounts, and canonical claims
+# Seed MongoDB (local or Atlas) with benchmark ranges, demo accounts, and canonical claims
 npm run seed
 
 # Start the Node.js Express Backend (Port 5000)
@@ -413,7 +414,7 @@ Claimora/
 
 ---
 
-## 12. License & Academic Attribution
+## 13. License & Academic Attribution
 
 Developed as an academic and enterprise engineering project for **AI-Assisted Hospital Revenue Assurance and Claim Verification**.
 
