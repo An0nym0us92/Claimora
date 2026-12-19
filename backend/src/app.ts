@@ -1,3 +1,4 @@
+/// <reference path="./types/express.d.ts" />
 import express, { Request, Response } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -23,6 +24,11 @@ import { auditRouter } from './modules/audit/audit.routes.js';
 import { usersRouter } from './modules/users/users.routes.js';
 
 export const app = express();
+
+// Vercel and other PaaS platforms terminate TLS in front of the app.
+if (env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
 
 // ── 0. Health & Readiness (Production probes; bypass rate limiting & auth) ──
 app.get('/favicon.ico', (_req: Request, res: Response) => {

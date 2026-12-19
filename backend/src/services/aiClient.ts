@@ -101,7 +101,7 @@ export class AIClient {
   static async checkHealth(): Promise<boolean> {
     try {
       const res = await fetch(`${env.AI_SERVICE_URL}/health`, {
-        signal: AbortSignal.timeout(2000),
+        signal: AbortSignal.timeout(Math.max(env.AI_TIMEOUT_MS, 8000)),
       });
       return res.ok;
     } catch {

@@ -4,8 +4,12 @@ import { logger } from '../utils/logger.js';
 
 let mongodInstance: any = null;
 
-export async function connectDB(customUri?: string): Promise<string> {
+export async function connectDB(
+  customUri?: string,
+  options: { fallbackToMemory?: boolean } = {}
+): Promise<string> {
   const targetUri = customUri || env.MONGODB_URI;
+  const { fallbackToMemory = true } = options;
 
   try {
     if (targetUri === 'memory') {
@@ -18,13 +22,17 @@ export async function connectDB(customUri?: string): Promise<string> {
     }
 
     await mongoose.connect(targetUri, {
-      serverSelectionTimeoutMS: 3000,
+      serverSelectionTimeoutMS: 5000,
     });
 
     const sanitizedUri = targetUri.replace(/:([^:@]{4})[^:@]*@/, ':****@');
     logger.info(`Connected to MongoDB successfully at ${sanitizedUri}`);
     return targetUri;
   } catch (error: any) {
+    if (!fallbackToMemory) {
+      logger.error(`Could not connect to MongoDB: ${error.message}`);
+      throw error;
+    }
     logger.warn(`Could not connect to MongoDB at ${targetUri} (${error.message}). Starting In-Memory MongoDB fallback...`);
     try {
       const { MongoMemoryServer } = await import('mongodb-memory-server');

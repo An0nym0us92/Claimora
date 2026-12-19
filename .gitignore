@@ -14,6 +14,8 @@ __pycache__/
 htmlcov/
 *.joblib
 *.pkl
+# Trained model artifacts needed by the hosted AI service
+!ai-service/models/*.joblib
 
 # Environment & Secrets
 .env
@@ -46,6 +48,7 @@ uploads/
 *.jpg
 *.jpeg
 !docs/images/*
+!docs/screenshots/*.png
 
 # Logs
 *.log

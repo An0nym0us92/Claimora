@@ -99,6 +99,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Load model artifacts at import time as well as in lifespan. Serverless
+# platforms (Vercel) may skip ASGI lifespan events; load_models() is idempotent.
+load_models()
+
 
 # ── Routes ────────────────────────────────────────────────────────────────────
 

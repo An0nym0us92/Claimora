@@ -1,5 +1,4 @@
 # ── Generated model artifacts (do not commit) ─────────────────────────────────
-models/*.joblib
 models/*.pkl
 models/synthetic_claims.csv
 models/training_report.json
@@ -24,3 +23,5 @@ env/
 .pytest_cache/
 .coverage
 htmlcov/
+.vercel
+.env*

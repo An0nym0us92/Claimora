@@ -14,8 +14,16 @@ from typing import Optional
 
 logger = logging.getLogger("claimora.ai")
 
-# Resolved at import time from env (or default)
-MODELS_DIR = Path(os.getenv("MODELS_DIR", "./models"))
+# Resolved at import time from env (or default). Relative paths resolve from
+# the ai-service project root, so the service works from any working directory
+# (local uvicorn, tests, or Vercel Functions).
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+_MODELS_DIR_ENV = os.getenv("MODELS_DIR", "models")
+MODELS_DIR = (
+    Path(_MODELS_DIR_ENV)
+    if Path(_MODELS_DIR_ENV).is_absolute()
+    else (_PROJECT_ROOT / _MODELS_DIR_ENV).resolve()
+)
 
 # Module-level singletons (loaded once at startup)
 _anomaly_model = None      # IsolationForest
@@ -35,6 +43,9 @@ def load_models() -> None:
     global _anomaly_model, _anomaly_scaler, _anomaly_loaded
     global _risk_model, _risk_label_encoder, _risk_loaded
     global _procedure_benchmarks
+
+    if _anomaly_loaded and _risk_loaded:
+        return
 
     # ── Load Anomaly Detection artifacts ──
     anomaly_model_path = MODELS_DIR / "anomaly_model.joblib"

@@ -1,421 +1,303 @@
+<div align="center">
+
 # Claimora
 
-> **AI-Assisted Hospital Revenue Assurance & Claim Verification Engine**  
-> *A full-stack hospital revenue-assurance and claim-verification platform combining deterministic compliance rules, unsupervised outlier detection, and supervised risk classification to audit medical insurance claims before insurer submission.*
+### AI-assisted hospital revenue assurance and claim verification, before insurer submission.
+
+Claimora checks hospital insurance claims with three layers: deterministic compliance rules (R01 to R06), an Isolation Forest anomaly model, and a Random Forest risk classifier. Every claim gets a clear 0 to 100 risk score, evidence cards, and a human reviewer decision.
 
 [![CI](https://github.com/An0nym0us92/Claimora/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/An0nym0us92/Claimora/actions/workflows/ci.yml)
-[![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite%20%2B%20Tailwind-blue?style=flat-square&logo=react)](./frontend)
-[![Backend Tests](https://img.shields.io/badge/Node.js%20Tests-17%2F17%20Passed-success?style=flat-square&logo=node.js)](./backend)
-[![AI Tests](https://img.shields.io/badge/Pytest%20Suite-25%2F25%20Passed-success?style=flat-square&logo=pytest)](./ai-service)
-[![Newman Tests](https://img.shields.io/badge/Newman%20API-10%2F10%20Passed-success?style=flat-square&logo=postman)](./backend)
-[![Database](https://img.shields.io/badge/Database-MongoDB-forestgreen?style=flat-square&logo=mongodb)](https://www.mongodb.com/)
-[![Runtime](https://img.shields.io/badge/AI%20Microservice-FastAPI%20Port%208000-009688?style=flat-square&logo=fastapi)](./ai-service)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](LICENSE)
+[![Live app](https://img.shields.io/badge/Live%20app-claimora--five.vercel.app-6d7cff?logo=vercel&logoColor=white)](https://claimora-five.vercel.app)
+[![Latest release](https://img.shields.io/github/v/release/An0nym0us92/Claimora)](https://github.com/An0nym0us92/Claimora/releases/latest)
+[![React](https://img.shields.io/badge/React%2019-Vite%20%2B%20Tailwind-61DAFB?logo=react&logoColor=white)](frontend)
+[![Express](https://img.shields.io/badge/Express%205-TypeScript-000000?logo=express&logoColor=white)](backend)
+[![FastAPI](https://img.shields.io/badge/FastAPI-scikit--learn-009688?logo=fastapi&logoColor=white)](ai-service)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
+
+**[Live app](https://claimora-five.vercel.app) · [Screenshots](#screenshots) · [What it does](#what-it-does) · [How verification works](#how-verification-works) · [Run locally](#run-locally) · [Deploy on Vercel](#deploy-on-vercel) · [Walkthrough](#testing-and-walkthrough) · [Known limitations](#known-limitations)**
+
+</div>
 
 ---
 
-## 1. Executive Summary
+**Try it now:** <https://claimora-five.vercel.app>
 
-Hospital revenue leakage and insurance claim repudiations cost healthcare systems billions annually. Discrepancies such as unbundled charges, duplicate billing line items, missing diagnostic reports, or tariff package inflation trigger immediate insurer rejections or prolonged manual audits.
+Demo login (public demo data only): `reviewer@claimora.demo` / `ClaimoraDemo2026!`
 
-**Claimora** resolves this with a **Three-Tier Hybrid Verification Engine**:
-1. **Deterministic Rule Engine (R01–R06):** Rigid clinical, temporal, and billing policy compliance rules.
-2. **Unsupervised Anomaly Detection:** Isolation Forest isolating procedure-relative billing and length-of-stay outliers.
-3. **Supervised Risk Classification:** Random Forest estimating the empirical probability of insurer audit repudiation.
-
-Every medical claim receives a transparent, explainable **0–100 Hybrid Risk Score** with itemized evidence cards, allowing hospital billing specialists and medical auditors to certify claims in minutes before submission.
+API health: <https://claimora-api.vercel.app/health> · Readiness: <https://claimora-api.vercel.app/ready> · AI health: <https://claimora-ai-green.vercel.app/health> · Releases: [An0nym0us92/Claimora/releases](https://github.com/An0nym0us92/Claimora/releases)
 
 ---
 
-## 2. Platform Preview & Visual Tour
+## Screenshots
 
-### Executive Revenue Integrity Dashboard (`/`)
-*Real-time monitoring of hospital network claim throughput, automated clearance rates, longitudinal rejection reduction trends, and anomaly categorization.*
+|                              Sign in                              |                         Revenue integrity overview                          |
+| :---------------------------------------------------------------: | :-------------------------------------------------------------------------: |
+|           ![Sign in](docs/screenshots/01-login.png)               |              ![Dashboard](docs/screenshots/02-dashboard.png)                |
+|                        **Claims register**                        |                        **Verification workspace**                           |
+|          ![Claims register](docs/screenshots/03-claims.png)       |          ![Verification workspace](docs/screenshots/04-verification.png)    |
+|                        **Revenue leakage**                        |                            **Patients**                                     |
+|    ![Revenue leakage](docs/screenshots/05-revenue-leakage.png)    |               ![Patients](docs/screenshots/06-patients.png)                 |
+|                          **Documents**                            |                          **Audit trail**                                    |
+|          ![Documents](docs/screenshots/07-documents.png)          |             ![Audit trail](docs/screenshots/08-audit-trail.png)             |
+|                          **Analytics**                            |                       **Model evaluation and metrics**                      |
+|          ![Analytics](docs/screenshots/09-analytics.png)          |         ![Model evaluation](docs/screenshots/12-model-evaluation.png)       |
+|                          **Settings**                             |                          **New claim intake**                               |
+|           ![Settings](docs/screenshots/10-settings.png)           |              ![New claim intake](docs/screenshots/11-new-claim.png)         |
 
-![Claimora Executive Dashboard](./docs/images/overview-dashboard.png)
+All screenshots were taken on the live deployment at 1440 x 900.
 
----
-
-### Interactive Verification Workspace (`/verification`)
-*Human-in-the-loop audit workspace featuring a 6-stage clinical encounter timeline (Registration, Prescription, Investigation Report, Procedure Record, Discharge Summary, Billing), 0–100 Confidence Circular Gauge, itemized evidence cards, and certified decision actions (`Approve Claim`, `Request Documents`, `Escalate`).*
-
-![Verification Workspace](./docs/images/verification-workspace.png)
-
----
-
-### Central Claims Register (`/claims`)
-*Unified hospital claims register supporting instant multi-attribute search, risk band filters (Low, Review, High), live score gauges, and direct reviewer triage links.*
-
-![Claims Register](./docs/images/claims-register.png)
-
----
-
-### Model Validation & Ablation Analytics (`/analytics`)
-*Model-validation view showing synthetic-benchmark metrics (94.2% Precision, 92.5% Recall, 0.933 F1-score on generated data — see [Known Limitations](#known-limitations)) and architectural ablation studies contrasting Rules-Only vs Isolation Forest vs Hybrid Claimora.*
-
-![Analytics & Model Evaluation](./docs/images/analytics-model-evaluation.png)
+Walkthrough videos play directly in [Testing and walkthrough](#testing-and-walkthrough).
 
 ---
 
-## 3. System Architecture & Data Flow
+## What it does
 
-Claimora is built as a three-tier decoupled microservice architecture:
+| Area                | Highlights                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Overview**        | Live claim counts, verified and high-risk totals, rejection trend, recovery trend, anomaly categories and confidence distribution             |
+| **Claims register** | Search, risk band filters (Low, Review, High), status filters, risk score column and reviewer triage links                                   |
+| **Verification**    | Claim picker, 6-stage clinical encounter timeline, 0 to 100 confidence gauge, itemized evidence, AI verification run and reviewer decisions   |
+| **Revenue leakage** | Unbilled procedure recovery and leakage breakdown across procedures                                                                          |
+| **Patients**        | Patient directory linked to claims and encounter history                                                                                      |
+| **Documents**       | Claim document checklist and file uploads for supporting evidence                                                                             |
+| **Audit trail**     | History of reviewer actions, notes and claim decisions                                                                                        |
+| **Analytics**       | Operational trends plus a model evaluation and ablation view                                                                                  |
+| **Settings**        | Rule engine thresholds, risk bands, notifications and account preferences                                                                    |
+| **API and AI**      | JWT auth with refresh cookies, role-based access, Zod validation, rate limits, FastAPI ML service with a rules-only fallback if AI is offline |
+
+---
+
+## How verification works
 
 ```
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│                         REACT FRONTEND CLIENT (Port 5173)                        │
-│             React 19 • Vite • Tailwind CSS • TanStack Query • Recharts           │
-│         Claims Register • Verification Workspace • Review Queue • Analytics      │
-└────────────────────────────────────────┬─────────────────────────────────────────┘
-                                         │
-                                         │ HTTP REST (JWT Bearer + Credentials)
-                                         v
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│                     BACKEND MICROSERVICE (Node.js + Express 5)                   │
-│                                (Port: 5000)                                      │
-│                                                                                  │
-│   • Auth & RBAC (JWT Access + HTTP-only Refresh Cookie, Timing-Safe Comparison)  │
-│   • Ingestion & Validation (Zod Schemas, NoSQL Injection Sanitizer)              │
-│   • Clinical Encounter Cross-referencing (Billing vs Procedures vs Diagnostics)  │
-│   • Deterministic Rule Engine (Executes Rules R01 through R06)                   │
-│   • MongoDB Persistence (local or Atlas) via Mongoose ODM & Strict Schemas    │
-└──────────────────┬───────────────────────────────────────────▲───────────────────┘
-                   │                                           │
-                   │  HTTP POST (Internal REST Handshake)      │ JSON Signals
-                   │  Header: X-Service-Token (HMAC verified)  │ (Anomaly & ML Score)
-                   v                                           │
-┌──────────────────────────────────────────────────────────────┴───────────────────┐
-│                       AI MICROSERVICE (Python + FastAPI)                         │
-│                                (Port: 8000)                                      │
-│                                                                                  │
-│   • GET  /health   -> Readiness probe & Model availability verification          │
-│   • POST /anomaly  -> Isolation Forest (Amount, Stay, Items per Procedure)       │
-│   • POST /ml-risk  -> Random Forest Classifier (Probabilistic Audit Risk)        │
-│   • POST /extract  -> Multipart Document Extraction & OCR Fallback Stub          │
-│   • Explainability -> Statistical benchmark comparisons & Top driving factors    │
-└──────────────────────────────────────────────────────────────────────────────────┘
+Final claim score (0 to 100) =
+  Rules points (0 to 40)
++ ML risk points (0 to 35)
++ Anomaly points (0 to 25)
 ```
 
----
+| Score    | Risk band | Result     | Action                                                   |
+| :------: | :-------- | :--------- | :------------------------------------------------------- |
+| 0 to 39  | **Low**   | `passed`   | Fast-track clearance for insurer submission              |
+| 40 to 69 | **Review**| `warnings` | Goes to the human review queue                           |
+| 70 to 100| **High**  | `failed`   | Mandatory audit before submission                        |
 
-## 4. Technology Stack
+**Safety overrides:** a high-severity rule hit lifts the claim to at least `Review`. If the AI service is offline, the backend falls back to rules-only scoring and does not auto-clear the claim.
 
-### Frontend Application
-- **Runtime & Bundler:** Vite 8, React 19, TypeScript
-- **Styling & Design System:** Tailwind CSS with dynamic dark/light theme tokens
-- **State & Server Cache:** TanStack React Query (optimistic mutations, automated invalidations)
-- **Data Visualization:** Recharts (rejection trend lines, confidence histograms, category bars)
-- **Icons & Controls:** Lucide React
+### Deterministic rules (R01 to R06)
 
-### Backend Microservice
-- **Runtime:** Node.js (Active LTS v20+)
-- **Language:** TypeScript (Strict mode, `noImplicitAny: true`, ES Modules)
-- **Framework:** Express 5 (`^5.3.0`)
-- **Database:** **MongoDB** (local instance or Atlas cluster, via Mongoose ODM `^9.13.6`)
-- **Security & Hardening:**
-  - `helmet` HTTP headers
-  - In-place NoSQL operator sanitization (stripping `$` and `.` to eliminate query injection)
-  - Strict Rate Limiting (Global limiter + Dedicated Auth protection)
-  - Timing-safe HMAC token authentication (`crypto.timingSafeEqual`)
-
-### AI / Machine Learning Microservice
-- **Runtime:** Python 3.10+
-- **Framework:** FastAPI (`^0.115.0`) & Uvicorn ASGI server
-- **Libraries:** `scikit-learn`, `numpy`, `pandas`, `joblib`
-- **Algorithms:**
-  - **Isolation Forest:** Unsupervised anomaly scoring normalized to $[0.0, 1.0]$
-  - **Random Forest Classifier:** Supervised audit risk estimation ($n=300$ trees, class-balanced)
-- **Pipeline:** Preprocessing Pipelines (`StandardScaler`, `ColumnTransformer`, `OrdinalEncoder`)
+| Rule  | Name                       | Category       | Severity | Points | Trigger                                                             |
+| :---: | :------------------------- | :------------- | :------: | :----: | :------------------------------------------------------------------ |
+| R01   | Missing diagnostic report  | Missing Docs   | High     | 25     | A billed diagnostic service has no clinical report on file          |
+| R02   | Duplicate billing          | Duplicate-like | High     | 20     | The same item is billed more than once on the same date             |
+| R03   | Amount out of benchmark    | Unusual Amount | Medium   | 15     | Billed amount is above the procedure ceiling plus 10% tolerance     |
+| R04   | Billing gap                | Data Mismatch  | Medium   | 15     | A documented procedure was never billed on the invoice              |
+| R05   | Date inconsistency         | Policy Issue   | Low      | 10     | Discharge precedes admission, or a service date is outside the stay |
+| R06   | Missing mandatory document | Missing Docs   | Low      | 10     | A required file such as discharge summary or itemized bill is missing |
 
 ---
 
-## 5. The Hybrid Scoring Formula (0 to 100)
+## Architecture
 
-Every claim is assessed across three distinct dimensions. The points are summed and mapped into clear operational risk bands:
+```mermaid
+flowchart LR
+    U["Browser: React 19 SPA"] -->|"HTTPS, JSON, JWT + refresh cookie"| API["Express 5 API"]
+    API --> DB[("MongoDB Atlas")]
+    API -->|"POST /anomaly and /ml-risk with X-Service-Token"| AI["FastAPI ML service"]
+    AI --> M[("Isolation Forest + Random Forest joblib models")]
+    subgraph Vercel
+      U
+      API
+      AI
+    end
+```
 
-$$\text{Final Claim Score} = \underbrace{\text{Rules Points (0--40)}}_{\text{Deterministic Violations}} + \underbrace{\text{ML Risk Points (0--35)}}_{\text{Audit Failure Probability}} + \underbrace{\text{Anomaly Points (0--25)}}_{\text{Statistical Billing Outlier}}$$
-
-### Scoring Tiers
-
-| Score Range | Risk Band | Validation Result | Workflow Action |
-| :---: | :---: | :---: | :--- |
-| **0 – 39** | **Low Risk** | `passed` | **Fast-Track Clearance:** Direct batch submission to insurer. |
-| **40 – 69** | **Review** | `warnings` | **Human Review Queue:** Auditor verifies flagged warnings. |
-| **70 – 100** | **High Risk** | `failed` | **Mandatory Audit:** Claim halted; documentation/pricing fix required. |
-
-> **Safety Overrides:**
-> 1. Any **High-Severity** rule violation (such as missing mandatory documents or duplicate charges) automatically elevates the claim to at least `Review` regardless of numerical score.
-> 2. If the AI microservice is temporarily offline, the backend gracefully falls back to rules-only scoring while restricting automated clearance (`aiSignalsAvailable: false`).
-
----
-
-## 6. Deterministic Rules Reference (R01–R06)
-
-| Rule ID | Rule Name | Category | Severity | Points | Trigger Logic |
-| :---: | :--- | :--- | :---: | :---: | :--- |
-| **R01** | Missing Diagnostic Report | Missing Docs | **High** | **25** | Billed diagnostic service (e.g., CT scan, MRI) has no clinical report on file. |
-| **R02** | Duplicate Billing | Duplicate-like | **High** | **20** | Identical billing item billed more than once on the same date for the same encounter. |
-| **R03** | Amount Out of Benchmark | Unusual Amount | **Medium** | **15** | Billed amount exceeds procedure benchmark ceiling plus approved tolerance (>10%). |
-| **R04** | Billing Gap | Data Mismatch | **Medium** | **15** | Documented clinical procedure was performed but never billed on the invoice. |
-| **R05** | Date Inconsistency | Policy Issue | **Low** | **10** | Discharge date precedes admission date, or service date occurs outside the encounter. |
-| **R06** | Missing Mandatory Document | Missing Docs | **Low** | **10** | Mandatory claim file missing (e.g. Discharge Summary or Detailed Itemized Bill). |
+- `frontend/` is a React 19 + Vite + Tailwind CSS single-page app. It reads `VITE_API_BASE_URL` and calls `<base>/api/v1/...`.
+- `backend/` is an Express 5 + TypeScript API. It owns auth, RBAC, claims, reviewer workflow, audit logs and the hybrid score. On Vercel it runs as one serverless function in `backend/api/index.ts`.
+- `ai-service/` is a FastAPI service with the trained scikit-learn models in `ai-service/models/`. It is deployed as its own Vercel Python function.
 
 ---
 
-## 7. Canonical Seed Benchmark Cases
+## Tech stack
 
-The platform includes 8 synchronized benchmark cases seeded directly in MongoDB:
-
-| Claim ID | Patient Name | Patient ID | Hospital | Procedure | Amount | Status | Primary Audit Finding |
-|---|---|---|---|---|---|---|---|
-| `CLM-2026-1041` | **Priya Singh** | `PT-20981` | Apollo Medical Center | Appendectomy | ₹2,45,800 | **High Risk** (72 pts) | CT Scan Abdomen billed (₹18,500) without verified diagnostic report |
-| `CLM-2026-1042` | **Amit Kumar** | `PT-20982` | Fortis Healthcare | Hernia repair | ₹95,000 | **Cleared** (4 pts) | Straight-through verified clean; zero discrepancies |
-| `CLM-2026-1043` | **Sunita Roy** | `PT-20983` | Max Super Speciality | Cholecystectomy | ₹2,10,000 | **Needs Review** (48 pts) | Duplicate line item: Laparoscopic Trocar Pack charged twice |
-| `CLM-2026-1044` | **Rahul Mehta** | `PT-20984` | Manipal Hospital | Total Knee Arthroplasty | ₹3,20,000 | **Docs Needed** (48 pts) | Prosthesis serial barcode sticker and implant invoice missing |
-| `CLM-2026-1045` | **Ananya Sen** | `PT-20985` | Apollo Speciality Hospital | Normal delivery | ₹1,25,000 | **Approved** (2 pts) | Medical auditor certified with verified audit trail |
-| `CLM-2026-1046` | **Vikram Malhotra** | `PT-20986` | Medanta The Medicity | Angioplasty (PTCA) | ₹2,85,000 | **Needs Review** (68 pts) | Drug-eluting stent billing exceeds statutory price ceiling |
-| `CLM-2026-1047` | **Kavita Joshi** | `PT-20987` | Sir Ganga Ram Hospital | Cesarean delivery | ₹1,68,000 | **Needs Review** (55 pts) | Emergency OT surcharge exceeds agreed tariff schedule |
-| `CLM-2026-1048` | **Devansh Verma** | `PT-20988` | Kokilaben Hospital | ACL Reconstruction | ₹1,75,000 | **Needs Review** (52 pts) | Bioabsorbable interference screw tariff requires invoice confirmation |
+| Layer        | Tools                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| **Frontend** | React 19, Vite, Tailwind CSS, TanStack Query, Recharts, React Router, TypeScript            |
+| **Backend**  | Node.js 20+, Express 5, TypeScript (strict), Mongoose, Zod, Helmet, bcryptjs, JWT, Multer    |
+| **AI**       | Python 3.13, FastAPI, scikit-learn (Isolation Forest, Random Forest), pandas, NumPy, joblib  |
+| **Data**     | MongoDB Atlas (M0 free tier in the live demo)                                                |
+| **Deploy**   | Vercel: static frontend, serverless Express API, Python AI function                          |
+| **Tests**    | Node test runner + Supertest, pytest, Postman/Newman, GitHub Actions CI                      |
 
 ---
 
-## 8. Quickstart & Local Setup
+## Run locally
 
-### Prerequisites
-- **Node.js** v20.x or higher
-- **Python** 3.10 or higher
-- **MongoDB** (Atlas cloud connection string or local MongoDB instance)
+You need Node.js 20 or newer, Python 3.10 or newer, and a MongoDB connection string (local MongoDB or Atlas).
 
----
+### 1. Environment files
 
-### Step 1: Configure Environment Variables
+Copy each example file and fill in your own values. Never commit real `.env` files.
 
-Copy each service's `.env.example` to `.env`. Never commit populated `.env` files. Replace every secret placeholder before startup.
+```bash
+cp backend/.env.example backend/.env
+cp ai-service/.env.example ai-service/.env
+cp frontend/.env.example frontend/.env
+```
 
-Generate a cryptographically secure random value using:
+Key values:
 
-```sh
+- `backend/.env`: `MONGODB_URI`, two different 32+ character `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`, `AI_SERVICE_TOKEN`, `DEMO_USER_PASSWORD`.
+- `ai-service/.env`: the same `AI_SERVICE_TOKEN`, `MODELS_DIR=./models`.
+- `frontend/.env`: `VITE_API_BASE_URL=http://localhost:5000` (no `/api/v1` suffix).
+
+Generate a secret with:
+
+```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Run separately for each JWT secret, the AI service token, and the local demo password. JWT access and refresh secrets must differ. Use the same AI service token in both services.
+### 2. AI service (port 8000)
 
-1. **Backend (`backend/.env`):**
-   ```env
-   NODE_ENV=development
-   PORT=5000
-   MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/backend
-   JWT_ACCESS_SECRET=<generate_unique_access_secret>
-   JWT_REFRESH_SECRET=<generate_unique_refresh_secret>
-   CLIENT_URL=http://localhost:5173
-   CORS_ORIGINS=http://localhost:5173
-   AI_SERVICE_URL=http://localhost:8000
-   AI_SERVICE_TOKEN=<generate_shared_service_token>
-   AI_TIMEOUT_MS=5000
-   DEMO_USER_PASSWORD=<generate_local_demo_password>
-   ```
-
-2. **AI Microservice (`ai-service/.env`):**
-   ```env
-   HOST=0.0.0.0
-   PORT=8000
-   AI_SERVICE_TOKEN=<same_token_as_backend>
-   MODELS_DIR=./models
-   LOG_LEVEL=info
-   ```
-
-3. **Frontend (`frontend/.env`):**
-   ```env
-   VITE_API_BASE_URL=http://localhost:5000
-   ```
-
----
-
-### Step 2: Setup & Train the AI Models
-
-In **Terminal 1**:
-
-```powershell
+```bash
 cd ai-service
-
-# Create and activate Python virtual environment
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# Install dependencies
+source .venv/bin/activate      # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# Run model training pipeline (trains Isolation Forest & Random Forest binaries)
-python -m training.train_models
-
-# Start the Python AI Microservice (Port 8000)
+python -m training.train_models  # optional: models are already committed in ai-service/models
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
----
+### 3. Backend and seed data (port 5000)
 
-### Step 3: Setup & Seed the Backend Database
-
-In **Terminal 2**:
-
-```powershell
+```bash
 cd backend
-
-# Install dependencies
 npm install
-
-# Seed MongoDB (local or Atlas) with benchmark ranges, demo accounts, and canonical claims
 npm run seed
-
-# Start the Node.js Express Backend (Port 5000)
 npm run dev
 ```
 
----
+### 4. Frontend (port 5173)
 
-### Step 4: Run the Frontend Client
-
-In **Terminal 3**:
-
-```powershell
+```bash
 cd frontend
-
-# Install dependencies
 npm install
-
-# Start Vite Development Server (Port 5173)
 npm run dev
 ```
 
-Visit **`http://localhost:5173`** in your browser.
+Open <http://localhost:5173>, or check `curl http://localhost:5000/ready` and expect `"aiService":"connected"`.
 
 ---
 
-### Step 5: Verify Live System Readiness
+## Demo accounts
 
-In a terminal, verify the full microservice handshake:
+| Role                   | Email                    | Password            |
+| ---------------------- | ------------------------ | ------------------- |
+| Medical auditor        | `reviewer@claimora.demo` | `ClaimoraDemo2026!` |
+| Revenue integrity lead | `admin@claimora.demo`    | `ClaimoraDemo2026!` |
 
-```powershell
-curl http://localhost:5000/ready
-```
-
-**Expected Response:**
-```json
-{
-  "status": "ready",
-  "database": "connected (MongoDB)",
-  "aiService": "connected"
-}
-```
+The live demo uses the public password above on purpose. The seed script takes its password from `DEMO_USER_PASSWORD`; set that variable before seeding if you want a different password. All demo data is synthetic and uses the non-deliverable `.demo` domain.
 
 ---
 
-## 9. Local Demo Accounts
+## Deploy on Vercel
 
-| Role | Email | Password | Permissions |
-| :--- | :--- | :--- | :--- |
-| **Medical Auditor** | `reviewer@claimora.demo` | `DEMO_USER_PASSWORD` | Review queue, verification workspace, decisions, notes |
-| **Revenue Integrity Lead** | `admin@claimora.demo` | `DEMO_USER_PASSWORD` | Threshold adjustments, rule engine configuration, audit logs |
+The live demo uses three Vercel projects. Each one deploys from this single repository with its own root directory.
 
-Set `DEMO_USER_PASSWORD` in `backend/.env` before seeding. These accounts are for isolated local development only; never create or expose them in production. Do not share passwords between deployments or commit real credentials.
+| Project        | Root directory | Production URL                         | Notes                                                                |
+| -------------- | -------------- | -------------------------------------- | -------------------------------------------------------------------- |
+| `claimora`     | `frontend/`    | <https://claimora-five.vercel.app>     | `frontend/vercel.json` rewrites routes to `index.html`               |
+| `claimora-api` | `backend/`     | <https://claimora-api.vercel.app>      | `backend/vercel.json` rewrites all paths to `api/index.ts`           |
+| `claimora-ai`  | `ai-service/`  | <https://claimora-ai-green.vercel.app> | `ai-service/vercel.json` includes `models/**` in the Python function |
 
-**Public demo credential (intentional):** the frontend demo-login helper (`loginAsDemo` in `frontend/src/context/AuthContext.tsx`) and the backend integration tests use the fixed, published demo credential `reviewer@claimora.demo` / `ClaimoraDemo2026!`. It is deliberately public, works only against an isolated local demo database, and must never be reused for any deployed, shared or production environment. The seed script still takes its own password from `DEMO_USER_PASSWORD`; if you seed with a different value, the `loginAsDemo` shortcut will not authenticate until `DEMO_USER_PASSWORD` is set to that value. Test-only placeholders in `.github/workflows/ci.yml` and `ai-service/tests/` are likewise synthetic and not credentials.
+**Backend environment variables (production):** `NODE_ENV=production`, `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN=15m`, `JWT_REFRESH_EXPIRES_IN=7d`, `CLIENT_URL`, `CORS_ORIGINS`, `UPLOAD_DIR=/tmp/uploads`, `MAX_UPLOAD_MB=10`, `AI_SERVICE_URL`, `AI_SERVICE_TOKEN`, `AI_TIMEOUT_MS=5000`, `DEMO_USER_PASSWORD`, `LOG_LEVEL=info`.
 
-### Environment variable reference
+**AI environment variables:** `AI_SERVICE_TOKEN`, `MODELS_DIR=models`, `LOG_LEVEL=info`.
 
-| Variable | Service | Sensitive |
-|---|---|---|
-| `NODE_ENV` | Backend | No |
-| `PORT` | Backend / AI | No |
-| `MONGODB_URI` | Backend | Yes, if authenticated |
-| `JWT_ACCESS_SECRET` | Backend | Yes |
-| `JWT_REFRESH_SECRET` | Backend | Yes |
-| `JWT_ACCESS_EXPIRES_IN` | Backend | No |
-| `JWT_REFRESH_EXPIRES_IN` | Backend | No |
-| `CLIENT_URL` | Backend | No |
-| `CORS_ORIGINS` | Backend | No |
-| `AI_SERVICE_URL` | Backend | No |
-| `AI_SERVICE_TOKEN` | Backend / AI | Yes |
-| `AI_TIMEOUT_MS` | Backend | No |
-| `DEMO_USER_PASSWORD` | Backend seed | Yes |
-| `UPLOAD_DIR` | Backend | No |
-| `MAX_UPLOAD_MB` | Backend | No |
-| `SENTRY_DSN` | Backend | Configuration-dependent |
-| `MODELS_DIR` | AI | No |
-| `HOST` | AI | No |
-| `LOG_LEVEL` | Backend / AI | No |
-| `VITE_API_BASE_URL` | Frontend | No |
-| `VITE_APP_NAME` | Frontend | No |
+**Frontend environment variables:** `VITE_API_BASE_URL=https://claimora-api.vercel.app`, `VITE_APP_NAME=Claimora`.
 
-Never put secrets in `VITE_` variables; they can be exposed in browser bundles. Rotate previously published secrets and revoke affected sessions; removing values from the current files does not remove them from Git history.
+Notes:
+
+- Set `CLIENT_URL` and `CORS_ORIGINS` to the exact frontend URL. Production refresh cookies use `SameSite=None; Secure`, so the frontend and API can run on different Vercel domains.
+- In MongoDB Atlas, allow network access from Vercel (`0.0.0.0/0`) and create a database user with read/write access on the `claimora` database.
+- Seed Atlas once with `MONGODB_URI=<atlas-uri> NODE_ENV=development DEMO_USER_PASSWORD=<password> npm run seed:reset` from `backend/`.
 
 ---
 
-## 10. Automated Test Suites
+## Testing and walkthrough
 
-### 1. Backend Rule Engine Unit Tests & API Integration Tests (17 Tests)
-```powershell
-cd backend
-npm test
+### App walkthrough (38 s)
+
+[![App walkthrough](docs/walkthrough.gif)](docs/walkthrough.webm)
+
+Sign in, scan the revenue integrity overview, open the claims register, run AI verification on a claim, switch to model evaluation and return to the dashboard.
+
+Full-quality video: [docs/walkthrough.webm](docs/walkthrough.webm)
+
+### Verification and audit walkthrough (26 s)
+
+[![Verification walkthrough](docs/walkthrough-verification.gif)](docs/walkthrough-verification.webm)
+
+Open the verification workspace, select a high-risk claim, run AI verification, then review revenue leakage and the audit trail.
+
+Full-quality video: [docs/walkthrough-verification.webm](docs/walkthrough-verification.webm)
+
+The GIF previews play directly in this README. The full-quality WebM videos are linked above and attached to the [latest release](https://github.com/An0nym0us92/Claimora/releases/latest).
+
+### Automated checks
+
+```bash
+# Backend: build + 17 unit and API integration tests
+cd backend && npm run build && npm test
+
+# Frontend: lint + production build
+cd frontend && npm run lint && npm run build
+
+# AI service: 25 pytest tests
+cd ai-service && pytest tests/ -v
+
+# Postman/Newman API collection (10 requests)
+cd backend && npm run test:postman -- --env-var "demoPassword=$DEMO_USER_PASSWORD"
 ```
-*Tests deterministic rules (R01–R06), duplicate billing detection, amount benchmark tolerance, hybrid scoring math, AI resilience fallback, timing-safe token comparison, and live HTTP endpoints against an in-memory MongoDB instance (auth, dashboard, review queue, claim detail, reviewer decisions).*
 
-### 2. Python AI Microservice Pytest Suite (25 Tests)
-```powershell
-cd ai-service
-pytest tests/ -v
-```
-*Tests FastAPI endpoints, constant-time HMAC token authentication, boundary score caps, negative amount input validation, and model inference contracts.*
-
-### 3. Newman / Postman REST API Suite (10 Tests)
-```powershell
-cd backend
-npm run test:postman -- --env-var "demoPassword=$env:DEMO_USER_PASSWORD"
-```
-Set the PowerShell session variable `DEMO_USER_PASSWORD` securely to the local seed password before running this command, or populate `demoPassword` locally in Postman. Do not export or commit populated environments. Command-line arguments may be visible to local processes.
-
-*Tests live HTTP endpoints: Authentication, token refresh, draft claim intake, review queue retrieval, and dashboard analytics.*
+GitHub Actions (`.github/workflows/ci.yml`) runs backend build and tests, frontend lint and build, and AI model training and tests on every push and pull request.
 
 ---
 
-## 11. Ethical AI & Compliance Disclosures
-
-1. **Synthetic Data Disclosure:**  
-   Due to patient confidentiality under the **Indian Digital Personal Data Protection (DPDP) Act** and **HIPAA**, ML models are trained on calibrated synthetic clinical claims generated according to standard Indian procedure cost baselines (Appendectomy, Cholecystectomy, Hernia Repair, Normal/Caesarean Delivery, Knee Replacement).
-2. **Fictional Demo Data:**  
-   All patient names, clinician names, hospital and insurer names, policy and encounter numbers, sample documents, screenshots and fixtures in this repository (for example "Shalini Iyer", "Dr. S. Rao", "Apollo Medical Center", "HealthSecure India") are fictional examples created solely for demonstration. Any resemblance to real persons, providers or payers is coincidental. No real patient health information is included; demo accounts use the non-deliverable `.demo` domain.
-3. **Reviewer-Assistance Only:**  
-   Claimora does **not** make autonomous claim denials or fraud accusations. All ML outputs and rule findings serve as explainable decision-support signals for accredited human hospital auditors.
-
----
-
-## 12. Project Structure & Known Limitations
-
-### Repository Layout
+## Repository layout
 
 ```
 Claimora/
-├── frontend/          React 19 + Vite + Tailwind CSS client (port 5173)
-├── backend/           Express 5 + TypeScript API (port 5000), tests, Postman assets
-├── ai-service/        FastAPI ML microservice (port 8000), training pipeline, tests
-├── data/samples/      Sample billing, diagnostics and procedures CSV inputs
+├── frontend/          React 19 + Vite + Tailwind CSS app, Vercel config
+├── backend/           Express 5 + TypeScript API, api/index.ts serverless entry, tests, Postman assets
+├── ai-service/        FastAPI ML service, training pipeline, committed joblib models, tests
+├── data/samples/      Sample billing, diagnostics and procedure CSV files
 ├── sample_documents/  Synthetic sample clinical documents
-├── docs/images/       Screenshots referenced by this README
-└── .github/workflows/ CI pipeline (lint, build, test)
+├── docs/              screenshots/, walkthrough.gif, walkthrough.webm and second walkthrough clip
+└── .github/workflows/ CI pipeline
 ```
-
-### Known Limitations
-
-- **OCR/document extraction is a stub:** `POST /extract` on the AI service returns a contract-shaped mock response; no real OCR engine is bundled. Uploaded document metadata and manual review drive the claim workflow.
-- **ML metrics are synthetic:** Models are trained on a generated dataset matching Indian procedure cost baselines. Reported ROC-AUC (1.00) reflects synthetic separability, not real-world hospital performance, and must be re-validated on any real, de-identified dataset before production use.
-- **Analytics demo data:** Some dashboard/analytics charts combine live MongoDB aggregates with illustrative baseline series (`frontend/src/features/*/...`); they are UI demonstrations unless wired to additional backend aggregates.
-- **MongoDB required for the full app:** The backend and its integration tests use `mongodb-memory-server` as an automatic fallback, but seeding/demo data is persisted only when a real MongoDB instance (`MONGODB_URI`) is reachable at startup.
-- **No autonomous decisions:** Rule findings and ML scores are decision-support only; every final action is recorded by an authenticated human reviewer.
 
 ---
 
-## 13. License & Academic Attribution
+## Known limitations
 
-Developed as an academic and enterprise engineering project for **AI-Assisted Hospital Revenue Assurance and Claim Verification**.
+- **OCR is a stub:** `POST /extract` on the AI service returns a contract-shaped mock response. No real OCR engine is bundled; uploaded document metadata and manual review drive the workflow.
+- **ML metrics are synthetic:** the models are trained on generated data based on Indian procedure cost baselines. High scores on that data do not prove real-world hospital performance. Validate on real, de-identified data before production use.
+- **Some charts use illustrative series:** analytics and overview charts combine live MongoDB counts with baseline demo series for layout and trend display.
+- **MongoDB is required for the deployed API:** local integration tests can fall back to `mongodb-memory-server`, but the live demo requires a reachable `MONGODB_URI`. If the database is unreachable, the Vercel API returns HTTP 503.
+- **No autonomous decisions:** rules and model scores are decision support only. Every final action is recorded by an authenticated human reviewer.
 
-Licensed under the [MIT License](./LICENSE).
+---
+
+## Ethical AI and data notes
+
+1. **Synthetic training data:** models are trained on calibrated synthetic claims because real patient claim data is protected under India's DPDP Act and HIPAA.
+2. **Fictional demo records:** all patient, clinician, hospital, insurer and policy details in this repository are fictional examples for demonstration. No real patient health information is included.
+3. **Human in the loop:** Claimora does not deny claims or accuse anyone of fraud by itself. It shows explainable signals to accredited hospital auditors.
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).
